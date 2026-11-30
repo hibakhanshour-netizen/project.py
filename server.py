@@ -2,7 +2,7 @@ import socket
 import threading
 import json
 import time
-import os 
+import os
 from urllib.parse import urlparse, parse_qs
 
 HOST = "0.0.0.0"
@@ -74,6 +74,10 @@ def route(method, target, body):
     if method == "OPTIONS":
         return 204, None
 
+    # الصفحة الرئيسية (Render health check)
+    if method in ("GET", "HEAD") and path == "/":
+        return 200, {"status": "ok", "service": "chat server"}
+
     # POST /api/join
     if method == "POST" and path == "/api/join":
         try:
@@ -110,13 +114,15 @@ def route(method, target, body):
 
     # GET /api/messages?since=5&user=ali
     if method == "GET" and path == "/api/messages":
-        since = int(query.get("since", ["0"])[0])
+        try:
+            since = int(query.get("since", ["0"])[0])
+        except ValueError:
+            return 400, {"error": "since must be a number"}
         user = query.get("user", [""])[0]
         with lock:
             touch(user)
             return 200, {"messages": [m for m in messages if m["id"] > since]}
-
-    # GET /api/users
+[20/06/48 09:10 م] Hiba khanshour ~: # GET /api/users
     if method == "GET" and path == "/api/users":
         now = time.time()
         with lock:
@@ -128,7 +134,9 @@ def route(method, target, body):
         with lock:
             return 200, {"active_connections": active_connections,
                          "total_messages": len(messages)}
-        return 404, {"error": "Not found"}
+
+    # أي مسار ثاني
+    return 404, {"error": "Not found"}
 
 
 def handle_client(conn, addr):
@@ -171,5 +179,7 @@ def main():
         print("\nShutting down...")
     finally:
         server.close()
-if __name__ == "__main__":
+
+
+if name == "main":
     main()
