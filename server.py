@@ -122,7 +122,7 @@ def route(method, target, body):
         with lock:
             touch(user)
             return 200, {"messages": [m for m in messages if m["id"] > since]}
-[20/06/48 09:10 م] Hiba khanshour ~: # GET /api/users
+    # GET /api/users
     if method == "GET" and path == "/api/users":
         now = time.time()
         with lock:
